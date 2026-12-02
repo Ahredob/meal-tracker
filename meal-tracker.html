@@ -2493,7 +2493,7 @@ function viewSettings() {
     ${phoneCard()}
     <section class="card"><h2>Repartir de zéro</h2><p>Efface des données pour recommencer à blanc : soit seulement ton suivi personnel (journées, semaines, poids), soit tout. Une copie de sécurité est gardée avant.</p><div class="row"><button class="btn dng" data-a="wipe">Repartir de zéro…</button></div></section>
     <p class="mini">Meal Tracker · ${S.foods.filter(f => !f.hidden).length} aliments · ${Object.keys(S.days).length} jours enregistrés · ${S.templates.length} repas types · tes données restent dans ce navigateur.</p>
-    <p class="mini">Version du 22/11/2026 à 21:41 (l'application vérifie toute seule à chaque ouverture). <button class="lnk" style="margin:0" data-a="chkupd">Vérifier les mises à jour</button></p></main>`;
+    <p class="mini">Version du 02/12/2026 à 22:37 (l'application vérifie toute seule à chaque ouverture). <button class="lnk" style="margin:0" data-a="chkupd">Vérifier les mises à jour</button></p></main>`;
   return html.replace(/<section class="card"><h2>(.*?)<\/h2>([\s\S]*?)<\/section>/g, (m0, t, body) => `<section class="card"><h2>${t}</h2>${body}${btnLegend(body, t)}</section>`).replace(/<section class="card">(?:<h2>(.*?)<\/h2>)/g, (m0, t) => settingsOpen(t)).replace(/<\/section>/g, '</details>');
 }
 
@@ -2788,7 +2788,7 @@ function onKey(e) {
 }
 
 // ---------- mise à jour de l'application ----------
-const BUILD_ID = '22/11/2026 à 21:41';
+const BUILD_ID = '02/12/2026 à 22:37';
 let updAt = 0;
 async function checkUpdate(manual) {
   if (location.protocol === 'file:') { if (manual) toast('Vérification impossible depuis un fichier local'); return; }
@@ -3224,9 +3224,19 @@ function shopQty0(f, q) {
   return `${r} ${f.unit}`;
 }
 
+// quantité dite comme dans l'onglet Stock : lots / paquets entiers + reste entamé ; le total en unité entre parenthèses (sauf bare)
+function shopHave(f, q, bare) {
+  q = Math.max(0, q);
+  if (!packsOf(f).length && !Object.keys(f.lots || {}).length) return haveTxt(f, q);
+  const { counts, rest } = stkDecomp(f, q), parts = counts.filter(([, c]) => c > 0);
+  if (!parts.length && !(rest > 0.05)) return '0';
+  const tail = rest > 0.05 ? (f.unit === 'portion' ? `${qtxt(Math.round(rest * 2) / 2)} ${f.ulbl || 'part' + (rest >= 2 ? 's' : '')}` : packSz(f, Math.round(rest * 100) / 100)) : '';
+  const t = [parts.length ? packTxt(f, parts) : '', tail].filter(Boolean).join(' + ');
+  return f.unit === 'portion' || bare ? t : `${t} (${packSz(f, Math.round(q))})`;
+}
 function shopParts(f, q) {
   const pl = packPlan(f, q);
-  if (pl) return { main: packTxt(f, pl.parts), sub: `total ${f.unit === 'portion' ? qtxt(pl.total) : packSz(f, pl.total)}`, extra: pl.total - q > 0.05 ? `${f.unit === 'portion' ? qtxt(Math.round((pl.total - q) * 10) / 10) : packSz(f, Math.round((pl.total - q) * 10) / 10)} en trop` : '' };
+  if (pl) return { main: packTxt(f, pl.parts), sub: `total ${f.unit === 'portion' ? qtxt(pl.total) : packSz(f, pl.total)}`, extra: pl.total - q > 0.05 ? `${f.unit === 'portion' ? qtxt(Math.round((pl.total - q) * 10) / 10) : shopHave(f, Math.round((pl.total - q) * 10) / 10, true)} en trop` : '' };
   return { main: shopQty0(f, q), sub: '' };
 }
 const shopQty = (f, q) => { const p = shopParts(f, q); return p.main + (p.sub ? ` (${p.sub})` : ''); };
@@ -3242,7 +3252,7 @@ function shopFoodRes() {
   const res = S.foods.filter(f => !f.hidden && !f.recipe && words.every(w => norm(f.name).includes(w))).slice(0, 6);
   return res.map(f => `<button class="ai" data-a="shopfpick" data-id="${f.id}"><span class="an">${esc(f.name)}</span><span class="am">${esc(f.cat)}</span></button>`).join('') || '<p class="mini" style="padding:6px">Aucun aliment trouvé.</p>';
 }
-function shopItemSub(x) { const p = shopParts(x.f, x.q); if (x.reg) return [`en stock ${haveTxt(x.f, x.have)} · prévu ${haveTxt(x.f, x.reg.proj)} en fin de période (min. ${qtxt(x.reg.min)})`, p.extra].filter(Boolean).join(' · '); const t = []; if (x.have > 0 || p.sub) t.push(`besoin ${haveTxt(x.f, x.need)}`); if (x.have > 0) t.push(`en stock ${haveTxt(x.f, x.have)}`); if (p.extra) t.push(p.extra); return t.join(' · '); }
+function shopItemSub(x) { const p = shopParts(x.f, x.q); if (x.reg) return [`en stock ${shopHave(x.f, x.have)}`, `en fin de période il restera ${shopHave(x.f, x.reg.proj)}, sous ton minimum de ${shopHave(x.f, x.reg.min, true)}`, p.extra].filter(Boolean).join(' · '); const t = []; if (x.have > 0 || p.sub) t.push(`besoin ${shopHave(x.f, x.need)}`); if (x.have > 0) t.push(`en stock ${shopHave(x.f, x.have)}`); if (p.extra) t.push(p.extra); return t.join(' · '); }
 // liste envoyée au téléphone : le même calcul que l'écran Courses
 function shopPayload() {
   const dates = shopDates(); if (!dates.length) return null;
