@@ -31,6 +31,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font)}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0;resize:vertical}
 input,select{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0}
 input:focus-visible,select:focus-visible,button:focus-visible,[data-a]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);padding:0}
@@ -2206,7 +2207,7 @@ function draftFrom0(f) {
   const b = f ? (mode === '100' ? { fac: 100 / f.pg } : perBasis(f)) : { fac: 100 };
   const v = k => f ? String(Math.round(f[k] * b.fac * 1000) / 1000).replace('.', ',') : '';
   const calc = f ? 4 * f.p + 4 * f.c + 9 * f.l : 0, c2 = x => String(Math.round(x * 100) / 100).replace('.', ',');
-  return { id: f?.id || null, name: f?.name || '', cat: f?.cat || (ui.foodCat !== 'all' && ui.foodCat !== 'check' && ui.foodCat !== 'dups' && ui.foodCat !== 'incoh' && ui.foodCat !== 'news' && ui.foodCat !== '__arch' ? ui.foodCat : ''), unit: f?.unit || 'g', tab: 'val', packnew: '', packn: '', packmode: 'u', ulbl: f?.ulbl || '', usq: f?.use?.q ? String(f.use.q).replace('.', ',') : '', usper: f?.use?.per || 'week', max: f?.max > 0 ? String(f.max).replace('.', ',') : '', lots: JSON.parse(JSON.stringify((f && f.lots) || {})), min: f?.min > 0 ? String(f.min).replace('.', ',') : '', packs: packsOf(f).map(n => String(n).replace('.', ',')).join(' '), p: v('p'), c: v('c'), l: v('l'), f: v('f'), k: v('k'), mode, pg: mode === '100' ? c2(f.pg) : '', ck: f?.pkw ? c2(f.pkw) : '', cn: f?.pkn ? c2(f.pkn) : '', calc: !!(f && (f.pkw || f.pkn)), auto: f ? Math.abs(f.k - calc) <= Math.max(0.01 * f.k, 0.005) : true, recipe: f?.recipe };
+  return { id: f?.id || null, name: f?.name || '', cat: f?.cat || (ui.foodCat !== 'all' && ui.foodCat !== 'check' && ui.foodCat !== 'dups' && ui.foodCat !== 'incoh' && ui.foodCat !== 'news' && ui.foodCat !== '__arch' ? ui.foodCat : ''), unit: f?.unit || 'g', tab: 'val', packnew: '', packn: '', packmode: 'u', ulbl: f?.ulbl || '', note: f?.note || '', usq: f?.use?.q ? String(f.use.q).replace('.', ',') : '', usper: f?.use?.per || 'week', max: f?.max > 0 ? String(f.max).replace('.', ',') : '', lots: JSON.parse(JSON.stringify((f && f.lots) || {})), min: f?.min > 0 ? String(f.min).replace('.', ',') : '', packs: packsOf(f).map(n => String(n).replace('.', ',')).join(' '), p: v('p'), c: v('c'), l: v('l'), f: v('f'), k: v('k'), mode, pg: mode === '100' ? c2(f.pg) : '', ck: f?.pkw ? c2(f.pkw) : '', cn: f?.pkn ? c2(f.pkn) : '', calc: !!(f && (f.pkw || f.pkn)), auto: f ? Math.abs(f.k - calc) <= Math.max(0.01 * f.k, 0.005) : true, recipe: f?.recipe };
 }
 // facteur : valeur saisie → valeur par unité stockée
 const draftMult = d => d.unit !== 'portion' ? 0.01 : d.recipe ? 1 : d.mode === '100' ? num(d.pg) / 100 : 1;
@@ -2356,6 +2357,7 @@ function foodForm() {
     ${!d.news && d.id && S.meta.share?.hist?.[d.id] ? (hs => `<div class="hbox"><button class="hbtn" data-a="histtoggle" aria-expanded="${!!ui.histOpen}"><span>${ui.histOpen ? 'Masquer' : 'Afficher'} les modifications (${hs.length})</span><i>${ui.histOpen ? '▴' : '▾'}</i></button>${ui.histOpen ? hs.map(h => `<div class="hent"><div class="hh"><b>${h.t === 'new' ? 'Ajouté' : 'Modifié'} par ${esc(h.byName || 'l\'autre personne')}</b><span class="hdt">${esc(fmtT(h.u))}</span></div>${h.diff?.length ? `<ul>${h.diff.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`).join('') : ''}</div>`)([].concat(S.meta.share.hist[d.id])) : ''}
     ${d.news ? `<div class="note"><b>${d.news.t === 'new' ? 'Ajouté' : 'Modifié'} par ${esc(d.news.byName || 'l\'autre personne')}</b>${d.news.diff?.length ? '<br>' + d.news.diff.map(esc).join('<br>') : ''}</div>` : ''}
     ${used ? usageNote(d.id) : ''}
+    <label for="ff-note">Commentaire</label><textarea id="ff-note" rows="2" maxlength="500" placeholder="Ex. marque préférée, où l'acheter…" data-i="ff" data-k="note" data-fk="ff-note">${esc(d.note || '')}</textarea>
     <div class="row"><button class="btn pri" data-a="savefood"${fdirty(d) ? '' : ' disabled'}>Enregistrer</button><button class="btn" data-a="discardfood">Annuler</button>${d.id && !(f?.hidden && used) ? `<button class="btn dng" data-a="delfood">${used ? 'Archiver' : f?.hidden ? 'Supprimer définitivement' : 'Supprimer'}</button>` : ''}${f?.hidden ? `<button class="btn" data-a="unhide">Réactiver</button>` : ''}</div></div>`;
 }
 function draftToFood(d) {
@@ -2376,6 +2378,7 @@ function draftToFood(d) {
   if ((d.unit === 'portion' || pk.length) && !d.recipe && (d.ulbl || '').trim()) o.ulbl = d.ulbl.trim().slice(0, 20); else delete o.ulbl;
   if (fv(d, 'max') > 0 && fv(d, 'min') > 0 && !d.recipe) o.max = fv(d, 'max'); else delete o.max;
   if (d.usOn && fv(d, 'usq') > 0 && USE_DAYS[d.usper] && !d.recipe) o.use = { q: fv(d, 'usq'), per: d.usper }; else delete o.use;
+  if ((d.note || '').trim()) o.note = d.note.trim().slice(0, 500); else delete o.note;   // commentaire libre, partagé avec la fiche
   return o;
 }
 
@@ -2493,7 +2496,7 @@ function viewSettings() {
     ${phoneCard()}
     <section class="card"><h2>Repartir de zéro</h2><p>Efface des données pour recommencer à blanc : soit seulement ton suivi personnel (journées, semaines, poids), soit tout. Une copie de sécurité est gardée avant.</p><div class="row"><button class="btn dng" data-a="wipe">Repartir de zéro…</button></div></section>
     <p class="mini">Meal Tracker · ${S.foods.filter(f => !f.hidden).length} aliments · ${Object.keys(S.days).length} jours enregistrés · ${S.templates.length} repas types · tes données restent dans ce navigateur.</p>
-    <p class="mini">Version du 02/12/2026 à 22:37 (l'application vérifie toute seule à chaque ouverture). <button class="lnk" style="margin:0" data-a="chkupd">Vérifier les mises à jour</button></p></main>`;
+    <p class="mini">Version du 05/12/2026 à 09:55 (l'application vérifie toute seule à chaque ouverture). <button class="lnk" style="margin:0" data-a="chkupd">Vérifier les mises à jour</button></p></main>`;
   return html.replace(/<section class="card"><h2>(.*?)<\/h2>([\s\S]*?)<\/section>/g, (m0, t, body) => `<section class="card"><h2>${t}</h2>${body}${btnLegend(body, t)}</section>`).replace(/<section class="card">(?:<h2>(.*?)<\/h2>)/g, (m0, t) => settingsOpen(t)).replace(/<\/section>/g, '</details>');
 }
 
@@ -2788,7 +2791,7 @@ function onKey(e) {
 }
 
 // ---------- mise à jour de l'application ----------
-const BUILD_ID = '02/12/2026 à 22:37';
+const BUILD_ID = '05/12/2026 à 09:55';
 let updAt = 0;
 async function checkUpdate(manual) {
   if (location.protocol === 'file:') { if (manual) toast('Vérification impossible depuis un fichier local'); return; }
