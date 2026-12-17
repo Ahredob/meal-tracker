@@ -674,6 +674,8 @@ html[data-mode=light]{color-scheme:light}
   .main .ln>span:nth-child(3)::before{content:'P'}.main .ln>span:nth-child(4)::before{content:'G'}.main .ln>span:nth-child(5)::before{content:'L'}.main .ln>span:nth-child(6)::before{content:'F'}.main .ln>span.k::before{content:'kcal'}
   .main .ln .x{opacity:1;width:34px;height:34px}
 }
+/* ===== petits téléphones (≤400 px) : la quantité ne doit jamais disparaître ===== */
+@media (max-width:400px){.main .ln{grid-template-columns:minmax(0,1fr) repeat(5,31px);gap:2px 2px}.main .ln .qs{width:28px}.main .ln .qin{flex:none;width:38px;min-width:38px}.main .ln .qc{min-width:0}.main .ln .qc .u{min-width:0;flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}.main .ln .x{width:30px}}
 @media (max-width:640px){
   .dchips{gap:2px}
   .dchip{padding:3px 1px;gap:2px;font-size:12px;justify-content:center;min-width:0}
@@ -2496,7 +2498,7 @@ function viewSettings() {
     ${phoneCard()}
     <section class="card"><h2>Repartir de zéro</h2><p>Efface des données pour recommencer à blanc : soit seulement ton suivi personnel (journées, semaines, poids), soit tout. Une copie de sécurité est gardée avant.</p><div class="row"><button class="btn dng" data-a="wipe">Repartir de zéro…</button></div></section>
     <p class="mini">Meal Tracker · ${S.foods.filter(f => !f.hidden).length} aliments · ${Object.keys(S.days).length} jours enregistrés · ${S.templates.length} repas types · tes données restent dans ce navigateur.</p>
-    <p class="mini">Version du 05/12/2026 à 09:55 (l'application vérifie toute seule à chaque ouverture). <button class="lnk" style="margin:0" data-a="chkupd">Vérifier les mises à jour</button></p></main>`;
+    <p class="mini">Version du 17/12/2026 à 20:55 (l'application vérifie toute seule à chaque ouverture). <button class="lnk" style="margin:0" data-a="chkupd">Vérifier les mises à jour</button></p></main>`;
   return html.replace(/<section class="card"><h2>(.*?)<\/h2>([\s\S]*?)<\/section>/g, (m0, t, body) => `<section class="card"><h2>${t}</h2>${body}${btnLegend(body, t)}</section>`).replace(/<section class="card">(?:<h2>(.*?)<\/h2>)/g, (m0, t) => settingsOpen(t)).replace(/<\/section>/g, '</details>');
 }
 
@@ -2791,7 +2793,7 @@ function onKey(e) {
 }
 
 // ---------- mise à jour de l'application ----------
-const BUILD_ID = '05/12/2026 à 09:55';
+const BUILD_ID = '17/12/2026 à 20:55';
 let updAt = 0;
 async function checkUpdate(manual) {
   if (location.protocol === 'file:') { if (manual) toast('Vérification impossible depuis un fichier local'); return; }
